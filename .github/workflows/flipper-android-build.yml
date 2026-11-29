@@ -20,6 +20,7 @@ jobs:
           cat src.part1 src.part2 > flipper-src.zip
           mkdir -p source
           unzip -q flipper-src.zip -d source
+          find source -type f \( -name '*.sh' -o -name gradlew \) -exec sed -i 's/$//' {} +
 
       - name: Prepare Linux
         run: |

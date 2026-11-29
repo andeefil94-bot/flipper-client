@@ -24,6 +24,8 @@ jobs:
           rm -rf source/ddnet-libs
           git clone --depth 1 https://github.com/ddnet/ddnet-libs source/ddnet-libs
           find source -exec touch -t 202001010000 {} +
+          sed -i "s/try { Bg.m_Image = Bg.m_Job.get(); } catch(...) { Bg.m_Image = {}; }/Bg.m_Image = Bg.m_Job.get();/" source/src/game/client/components/flipper/studio.cpp
+          sed -i "s/try { return DecodeBackgroundFile(Path); } catch(...) { return SBackgroundImage{}; }/return DecodeBackgroundFile(Path);/" source/src/game/client/components/flipper/studio.cpp
 
       - name: Prepare Linux
         run: |

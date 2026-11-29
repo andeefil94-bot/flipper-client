@@ -21,6 +21,8 @@ jobs:
           mkdir -p source
           unzip -q flipper-src.zip -d source
           find source -type f \( -name '*.sh' -o -name gradlew \) -exec sed -i 's/\r$//' {} +
+          rm -rf source/ddnet-libs
+          git clone --depth 1 https://github.com/ddnet/ddnet-libs source/ddnet-libs
 
       - name: Prepare Linux
         run: |

@@ -23,6 +23,7 @@ jobs:
           find source -type f \( -name '*.sh' -o -name gradlew \) -exec sed -i 's/\r$//' {} +
           rm -rf source/ddnet-libs
           git clone --depth 1 https://github.com/ddnet/ddnet-libs source/ddnet-libs
+          find source -exec touch -t 202001010000 {} +
 
       - name: Prepare Linux
         run: |

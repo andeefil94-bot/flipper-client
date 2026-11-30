@@ -20,12 +20,11 @@ jobs:
           cat src.part1 src.part2 > flipper-src.zip
           mkdir -p source
           unzip -q flipper-src.zip -d source
+          unzip -oq "$GITHUB_WORKSPACE/build/flipper-android-overlay.zip" -d source
           find source -type f \( -name '*.sh' -o -name gradlew \) -exec sed -i 's/\r$//' {} +
           rm -rf source/ddnet-libs
           git clone --depth 1 https://github.com/ddnet/ddnet-libs source/ddnet-libs
           find source -exec touch -t 202001010000 {} +
-          sed -i "s/try { Bg.m_Image = Bg.m_Job.get(); } catch(...) { Bg.m_Image = {}; }/Bg.m_Image = Bg.m_Job.get();/" source/src/game/client/components/flipper/studio.cpp
-          sed -i "s/try { return DecodeBackgroundFile(Path); } catch(...) { return SBackgroundImage{}; }/return DecodeBackgroundFile(Path);/" source/src/game/client/components/flipper/studio.cpp
 
       - name: Prepare Linux
         run: |
@@ -56,21 +55,30 @@ jobs:
             source/src/masterping
             source
 
+      - name: Test touch input
+        working-directory: source
+        run: |
+          g++ -std=c++17 -Isrc flipper/tests/touch_check.cpp -o /tmp/touch_check
+          /tmp/touch_check
+
       - name: Build Android app
         working-directory: source
         env:
-          TW_KEY_NAME: /home/runner/DDNet.jks
-          TW_KEY_ALIAS: DDNet-Key
-          TW_VERSION_NAME: flipper
+          TW_KEY_NAME: /home/runner/flipper-mobile-release.p12
+          TW_KEY_ALIAS: Flipper
+          TW_KEY_STORE_TYPE: PKCS12
+          TW_KEY_PW: ${{ secrets.FLIPPER_MOBILE_PASSWORD }}
+          FLIPPER_KEYSTORE: ${{ secrets.FLIPPER_MOBILE_KEYSTORE_B64 }}
+          TW_VERSION_CODE: 20261131
+          TW_VERSION_NAME: flipper-0.1.7
         run: |
-          export TW_KEY_PW="$(openssl rand -base64 32)"
-          keytool -genkey -v -keystore "$TW_KEY_NAME" -keyalg RSA -keysize 2048 -validity 10000 -alias "$TW_KEY_ALIAS" -storepass "$TW_KEY_PW" -dname "CN=Flipper CI, OU=Flipper, O=Flipper"
+          printf '%s' "$FLIPPER_KEYSTORE" | base64 --decode > "$TW_KEY_NAME"
           export ANDROID_HOME="/home/runner/Android/Sdk"
           unset ANDROID_SDK_ROOT
           export PATH=/home/runner/cmake/bin:$PATH
-          bash scripts/android/cmake_android.sh all DDNet org.ddnet.client Release build-android
+          bash scripts/android/cmake_android.sh all FlipperClient org.flipper.client Release build-android
           mkdir -p ../artifacts
-          mv build-android/DDNet.apk ../artifacts/FlipperClient.apk
+          mv build-android/FlipperClient.apk ../artifacts/FlipperClient.apk
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v6
